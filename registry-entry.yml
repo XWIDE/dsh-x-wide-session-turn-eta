@@ -1,7 +1,7 @@
 # Target path in the awesome-dsh-plugin PR:
-# data/plugins/XWIDE__dsh-x-widesession-turn-eta.yml
-url: https://github.com/XWIDE/dsh-x-widesession-turn-eta
-name: XWIDE/dsh-x-widesession-turn-eta
+# data/plugins/XWIDE__dsh-x-wide-session-turn-eta.yml
+url: https://github.com/XWIDE/dsh-x-wide-session-turn-eta
+name: XWIDE/dsh-x-wide-session-turn-eta
 category: ui
 description:
   en: 'Live progress bar under the composer with a percentage and an estimated time left for the current DeepSeek Harness turn; the estimate re-anchors as the turn runs and never reads 100% until the turn ends, and the bar turns red when the turn fails or is interrupted.'
