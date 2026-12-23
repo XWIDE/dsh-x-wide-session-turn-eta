@@ -1,5 +1,5 @@
 {
-    "name":  "dsh-x-widesession-turn-eta",
+    "name":  "dsh-x-wide-session-turn-eta",
     "version":  "0.6.0-xwide.1",
     "description":  "Predicts the remaining wall time of the live DeepSeek Harness turn from its step history and shows it as a progress bar with a live percentage under the composer.",
     "type":  "module",
@@ -82,11 +82,11 @@
             },
     "repository":  {
                        "type":  "git",
-                       "url":  "git+https://github.com/XWIDE/dsh-x-widesession-turn-eta.git"
+                       "url":  "git+https://github.com/XWIDE/dsh-x-wide-session-turn-eta.git"
                    },
-    "homepage":  "https://github.com/XWIDE/dsh-x-widesession-turn-eta#readme",
+    "homepage":  "https://github.com/XWIDE/dsh-x-wide-session-turn-eta#readme",
     "bugs":  {
-                 "url":  "https://github.com/XWIDE/dsh-x-widesession-turn-eta/issues"
+                 "url":  "https://github.com/XWIDE/dsh-x-wide-session-turn-eta/issues"
              },
     "xwide":  {
                   "upstream":  "https://github.com/778672151/dsh-session-turn-eta",
