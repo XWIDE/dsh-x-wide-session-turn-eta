@@ -34,10 +34,10 @@
                 },
     "peerDependencies":  {
                              "@deepseek-ai/cordis":  "\u003e=4.0.5 \u003c5",
-                             "@deepseek-ai/dsh-session":  "\u003e=0.2.2-rc.1 \u003c0.4",
-                             "@deepseek-ai/dsh-session-projection":  "\u003e=0.2.2-rc.1 \u003c0.4",
-                             "@deepseek-ai/dsh-client-ui-conversation":  "\u003e=0.2.2-rc.1 \u003c0.4",
-                             "@deepseek-ai/dsh-client-locale":  "\u003e=0.2.2-rc.1 \u003c0.4"
+                             "@deepseek-ai/dsh-session":  "\u003e=0.2.2-rc.1 \u003c0.3.0 || \u003e=0.3.0-rc.1 \u003c0.4.0-0",
+                             "@deepseek-ai/dsh-session-projection":  "\u003e=0.2.2-rc.1 \u003c0.3.0 || \u003e=0.3.0-rc.1 \u003c0.4.0-0",
+                             "@deepseek-ai/dsh-client-ui-conversation":  "\u003e=0.2.2-rc.1 \u003c0.3.0 || \u003e=0.3.0-rc.1 \u003c0.4.0-0",
+                             "@deepseek-ai/dsh-client-locale":  "\u003e=0.2.2-rc.1 \u003c0.3.0 || \u003e=0.3.0-rc.1 \u003c0.4.0-0"
                          },
     "peerDependenciesMeta":  {
                                  "@deepseek-ai/dsh-client-ui-conversation":  {
