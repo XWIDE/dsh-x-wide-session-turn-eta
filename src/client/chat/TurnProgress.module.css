@@ -1,0 +1,227 @@
+/* Live turn progress, rendered as one entry of the composer dock row.
+
+   The dock ([data-composer-dock]) is a centred flex row owned by ui-chat:
+   display:flex; align-items:center; justify-content:center; gap:12px;
+   padding-top:4px, and a min-height:calc(22px + font-delta) floor reserved so
+   arriving readings never resize the composer. This bar therefore sizes only
+   itself, never the row: a width:100% / margin:auto here would fight the row's
+   centring (and its own 2px top padding would push the composer down on every
+   paint, because the floor is a minimum).
+
+   Colour comes from two cooperating layers:
+   1. the defaults below ride the harness alias tokens, so the bar follows the
+      active desktop theme (built-in or third-party);
+   2. a named skin writes light-dark(light, dark) custom properties onto the
+      root. The desktop sets color-scheme on <html> and data-ds-dark-theme on
+      <body>, so light-dark() resolves without this plugin reading the scheme.
+
+   Typography matches ui-chat's StatsPills row (one px under the secondary size),
+   so the bar, the context meter and the stats pills share one baseline. */
+
+.root {
+  /* One entry in a centred row: shrink-wrap, never claim the row. */
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  /* The dock's reserved floor (20px reading + 1px block padding); a taller root
+     would move the composer the moment the first reading lands. */
+  height: calc(22px + var(--dsh-content-font-delta-secondary, 0px));
+  box-sizing: border-box;
+  font-size: calc(var(--dsh-content-font-size-secondary, 13px) - 1px);
+  line-height: calc(20px + var(--dsh-content-font-delta-secondary, 0px));
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+
+  /* Skin token defaults: a skin only overrides what it owns (the three fill
+     stops, the leading-dot glow, the track tint, the shimmer and the burst).
+     Anything a skin leaves alone keeps following the desktop palette. */
+  --dsh-eta-fill-a: var(--dsw-alias-brand-primary, #4c8dff);
+  --dsh-eta-fill-b: var(--dsw-alias-brand-primary, #4c8dff);
+  --dsh-eta-fill-c: var(--dsw-alias-brand-primary, #4c8dff);
+  --dsh-eta-glow: var(--dsw-alias-brand-primary, #4c8dff);
+  /* 0.2.2-rc.3 has no neutral "track" alias, so the tint is derived from the
+     accent: a skin or a third-party theme then tints the track for free. */
+  --dsh-eta-track: color-mix(in oklab, var(--dsh-eta-glow) 22%, transparent);
+  --dsh-eta-celebrate: #ffd166;
+  --dsh-eta-shine: rgba(255, 255, 255, 0.38);
+}
+
+.track {
+  position: relative;
+  /* A stable reading length that can still give way to the context meter on a
+     narrow window (the row is centred, not justified). */
+  flex: 0 1 auto;
+  /* A definite width (not flex-basis) so the parent's intrinsic width counts it;
+     flex-basis alone is resolved against the container's min-content here. */
+  width: 200px;
+  min-width: 88px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--dsh-eta-track);
+}
+
+.rail {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.fill {
+  position: relative;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--dsh-eta-fill-a), var(--dsh-eta-fill-b) 70%, var(--dsh-eta-fill-c));
+  transition: width 0.2s ease;
+}
+
+/* A soft shimmer sweeping the fill; purely decorative. */
+.fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--dsh-eta-shine) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: eta-shine 2.4s ease-in-out infinite;
+}
+
+/* The leading dot drawn at the tip of the filled track. */
+.tip {
+  position: absolute;
+  top: 50%;
+  left: var(--dsh-eta-percent, 0%);
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--dsh-eta-glow);
+  box-shadow: 0 0 0 2px var(--dsw-alias-bg-base, #fff), 0 0 6px var(--dsh-eta-glow);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* A one-shot burst when the turn really finishes. */
+.celebration {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  margin-right: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--dsh-eta-celebrate) 0%, transparent 70%);
+  transform: translateY(-50%) scale(0.4);
+  animation: eta-celebrate 700ms ease-out 1 forwards;
+  pointer-events: none;
+}
+
+.root[data-status='completed'] .fill {
+  background: var(--dsw-alias-state-success-primary, #2e9e5b);
+}
+
+.root[data-status='failed'] .fill {
+  background: var(--dsw-alias-state-error-primary, #d9534f);
+}
+
+.root[data-status='completed'] .tip,
+.root[data-status='failed'] .tip {
+  display: none;
+}
+
+.root[data-exhausted='true'] .fill {
+  animation: eta-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes eta-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.root[data-indeterminate='true'] .fill {
+  width: 35%;
+  animation: eta-indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes eta-indeterminate {
+  0% {
+    margin-left: -35%;
+  }
+
+  100% {
+    margin-left: 100%;
+  }
+}
+
+@keyframes eta-shine {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes eta-celebrate {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.4);
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) scale(2.6);
+  }
+}
+
+.label,
+.remaining {
+  white-space: nowrap;
+}
+
+.remaining {
+  color: var(--dsw-alias-label-secondary, var(--dsw-alias-label-tertiary));
+}
+
+/* The dock row is centred and shares its width with the context meter. Below a
+   narrow window the bar keeps its own label and drops the estimate rather than
+   squeezing the meter or wrapping the row. */
+@media (max-width: 560px) {
+  .remaining {
+    display: none;
+  }
+
+  .track {
+    width: 120px;
+  }
+}
+
+/* Respect the user's motion preference: keep the information, drop the motion. */
+@media (prefers-reduced-motion: reduce) {
+  .fill,
+  .fill::after,
+  .tip,
+  .celebration {
+    transition: none;
+    animation: none;
+  }
+
+  .celebration {
+    opacity: 0;
+  }
+}
